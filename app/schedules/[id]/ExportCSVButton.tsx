@@ -11,6 +11,7 @@ export default function ExportCSVButton({ scheduleId }: { scheduleId: string }) 
   const [loading, setLoading] = useState(false);
   const [calendarFormat, setCalendarFormat] = useState(true);
   const [userRole, setUserRole] = useState<number | null>(null);
+  const [exportMode, setExportMode] = useState<"default" | "messenger">("default");
 
   // useEffect(() => {
   //     const accessToken = localStorage.getItem('access_token');
@@ -35,11 +36,13 @@ export default function ExportCSVButton({ scheduleId }: { scheduleId: string }) 
   //     setLoading(false);
   //   }, [router]);
 
-  async function handleExport() {
+  async function handleExport(forMessenger: boolean) {
     setLoading(true);
     try {
+
       const asCalendar = calendarFormat
-      const response = await fetch(`${getPublicApiBaseUrl()}/v1/schedules/${scheduleId}/export?format=csv&as_calendar=${asCalendar}`,
+      const response = await fetch(
+        `${getPublicApiBaseUrl()}/v1/schedules/${scheduleId}/export?format=csv&as_calendar=${asCalendar}&for_messenger=${forMessenger}`,
         {
           headers: {
             Authorization: `Bearer ${getAccessToken() || ''}`,
@@ -74,6 +77,8 @@ export default function ExportCSVButton({ scheduleId }: { scheduleId: string }) 
     }
   }
 
+
+
   return (
     <div className="flex items-center space-x-2">
       <label className="flex items-center">
@@ -85,13 +90,22 @@ export default function ExportCSVButton({ scheduleId }: { scheduleId: string }) 
           disabled={true} // TODO: use userRole != UserRole.admin
         />
         <p className="text-gray-500">Календарный формат</p>
-        </label>
+      </label>
+
       <button
-        onClick={handleExport}
+        onClick={() => handleExport(false)}
         disabled={loading}
         className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition disabled:opacity-50"
       >
         {loading ? "Выгрузка..." : "Выгрузить в CSV"}
+      </button>
+
+      <button
+        onClick={() => handleExport(true)}
+        disabled={loading}
+        className="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg transition disabled:opacity-50"
+      >
+        {loading ? "Выгрузка..." : "Выгрузить для MAX"}
       </button>
     </div>
   );
