@@ -131,7 +131,8 @@ const successAnimations = `
   }
 `;
 
-if (typeof document !== "undefined") {
+// Добавляем стили только на клиенте после монтирования
+if (typeof window !== "undefined") {
   const styleId = "success-animations-style";
   if (!document.getElementById(styleId)) {
     const style = document.createElement("style");
@@ -219,7 +220,9 @@ const LESSON_SLOTS = [
 ];
 
 const createEmptyTab = (index: number): TabFormState => ({
-  tabId: crypto.randomUUID(),
+  tabId: typeof crypto !== "undefined" && crypto.randomUUID 
+    ? crypto.randomUUID() 
+    : `tab-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
   title: `Занятие ${index}`,
   discipline: "",
   teacherId: "",
