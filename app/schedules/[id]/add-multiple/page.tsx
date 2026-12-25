@@ -224,11 +224,11 @@ interface Schedule {
 }
 
 const LESSON_TYPES = [
-  { value: 1, label: "Лекция" },
-  { value: 2, label: "Практика (семинар)" },
-  { value: 3, label: "Лабораторная работа" },
-  { value: 4, label: "Консультация" },
-  { value: 5, label: "Экзамен / Зачет" },
+  { value: 0, label: "Лекция" },
+  { value: 1, label: "Практика" },
+  { value: 2, label: "Семинар" },
+  { value: 3, label: "Экзамен / Зачет" },
+  { value: 4, label: "Лабораторная работа" },
 ];
 
 const SUBGROUPS = [

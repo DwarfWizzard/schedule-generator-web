@@ -6,6 +6,7 @@ import { EduGroup } from "@/app/edu-groups/types";
 import { ScheduleCell } from "./ScheduleCell";
 import DeletePracticeButton from "./DeletePracticeButton";
 import DeleteOneTimeItemButton from "./DeleteOneTimeItemButton";
+import ExportSessionButton from "./ExportSessionButton";
 import AddLessonsButton from "./AddLessonsButton";
 
 const weekdayLabels: Record<string, string> = {
@@ -268,10 +269,18 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
         )}
 
         {/* ============================================================ */}
-        {/* РАЗОВЫЕ (ДОПОЛНИТЕЛЬНЫЕ) ЗАНЯТИЯ — сворачиваемый блок       */}
+        {/* ОБЫЧНЫЕ РАЗОВЫЕ ЗАНЯТИЯ — сворачиваемый блок                */}
         {/* ============================================================ */}
-        {oneTimeItems.length > 0 && (() => {
-          const groupedByDate = oneTimeItems.reduce((acc, item) => {
+        {(() => {
+          // Фильтруем только обычные занятия (не экзамены)
+          const regularOneTimeItems = oneTimeItems.filter(item => {
+            const lessonType = (item as any).lesson_type ?? 0;
+            return lessonType !== 3; // 3 = exam
+          });
+
+          if (regularOneTimeItems.length === 0) return null;
+
+          const groupedByDate = regularOneTimeItems.reduce((acc, item) => {
             let dateKey = 'unknown';
             const dateVal = (item as any).date;
             if (dateVal) {
@@ -295,12 +304,10 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
           const sortedDates = Object.keys(groupedByDate).sort();
 
           const typeColors: Record<number, { bg: string; border: string; text: string; icon: string; label: string }> = {
-            0: { bg: 'bg-gray-50', border: 'border-gray-200', text: 'text-gray-700', icon: '📚', label: 'Занятие' },
-            1: { bg: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-700', icon: '🎓', label: 'Лекция' },
-            2: { bg: 'bg-green-50', border: 'border-green-200', text: 'text-green-700', icon: '✏️', label: 'Практика' },
-            3: { bg: 'bg-purple-50', border: 'border-purple-200', text: 'text-purple-700', icon: '🔬', label: 'Лабораторная' },
-            4: { bg: 'bg-yellow-50', border: 'border-yellow-200', text: 'text-yellow-700', icon: '💬', label: 'Консультация' },
-            5: { bg: 'bg-red-50', border: 'border-red-200', text: 'text-red-700', icon: '📝', label: 'Экзамен/Зачёт' },
+            0: { bg: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-700', icon: '🎓', label: 'Лекция' },
+            1: { bg: 'bg-green-50', border: 'border-green-200', text: 'text-green-700', icon: '✏️', label: 'Практика' },
+            2: { bg: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-700', icon: '📖', label: 'Семинар' },
+            4: { bg: 'bg-purple-50', border: 'border-purple-200', text: 'text-purple-700', icon: '🔬', label: 'Лабораторная' },
           };
 
           const getTypeStyle = (type: number) => typeColors[type] ?? typeColors[0];
@@ -325,7 +332,6 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
 
           return (
             <details className="mt-8 pt-6 border-t border-gray-100 group">
-              {/* Заголовок-кнопка для сворачивания/разворачивания */}
               <summary className="flex items-center gap-3 mb-6 cursor-pointer list-none hover:bg-gray-50 p-3 rounded-lg transition-colors">
                 <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-lg">
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -337,16 +343,13 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
                   <p className="text-sm text-gray-500">Дополнительные занятия с привязкой к конкретной дате</p>
                 </div>
                 <span className="px-3 py-1 bg-indigo-100 text-indigo-700 text-sm font-semibold rounded-full">
-                  {oneTimeItems.length}
+                  {regularOneTimeItems.length}
                 </span>
-                {/* Иконка стрелки, которая поворачивается при разворачивании */}
                 <svg className="w-5 h-5 text-gray-400 transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
               </summary>
 
-              {/* Контент — показывается только когда details открыт */}
-              {/* Список дат с занятиями — каждая дата сворачивается */}
               <div className="space-y-3 mt-6">
                 {sortedDates.map((dateKey) => {
                   const itemsOnDate = groupedByDate[dateKey];
@@ -356,9 +359,7 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
 
                   return (
                     <details key={dateKey} className="group/date border border-gray-200 rounded-xl overflow-hidden bg-white transition-all duration-200 hover:border-indigo-200">
-                      {/* Заголовок даты — кликабельный summary */}
                       <summary className="flex items-center gap-4 p-4 cursor-pointer list-none hover:bg-gray-50 transition-colors">
-                        {/* Иконка календаря */}
                         <div className={`flex items-center justify-center w-10 h-10 rounded-full border-2 shadow-sm shrink-0 ${
                           isToday ? 'bg-indigo-600 border-indigo-600 text-white'
                           : isPast ? 'bg-gray-100 border-gray-300 text-gray-500'
@@ -368,8 +369,6 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                           </svg>
                         </div>
-
-                        {/* Название даты и количество занятий */}
                         <div className="flex-1 min-w-0">
                           <h4 className={`text-base font-semibold capitalize truncate ${
                             isToday ? 'text-indigo-600' : isPast ? 'text-gray-500' : 'text-gray-900'
@@ -380,8 +379,6 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
                             {itemsOnDate.length} {itemsOnDate.length === 1 ? 'занятие' : itemsOnDate.length < 5 ? 'занятия' : 'занятий'}
                           </p>
                         </div>
-
-                        {/* Бейджи статуса даты */}
                         <div className="flex items-center gap-2 shrink-0">
                           {isToday && (
                             <span className="px-2 py-0.5 bg-indigo-100 text-indigo-700 text-xs font-bold rounded-full animate-pulse">СЕГОДНЯ</span>
@@ -389,84 +386,283 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
                           {isPast && (
                             <span className="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-medium rounded-full">ПРОШЛО</span>
                           )}
-                          {/* Стрелка, которая поворачивается при разворачивании */}
                           <svg className="w-5 h-5 text-gray-400 transition-transform duration-200 group-open/date:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                           </svg>
                         </div>
                       </summary>
 
-                      {/* Сетка карточек — показывается только когда дата развёрнута */}
                       <div className="px-4 pb-4 pt-2 border-t border-gray-100">
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                          {itemsOnDate.map((item, idx) => {
+                            const typeStyle = getTypeStyle((item as any).lesson_type ?? 0);
+                            const timeSlot = lessonTimes[item.lesson_number] ?? 'Время не указано';
 
-                      <div className="ml-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                        {itemsOnDate.map((item, idx) => {
-                          const typeStyle = getTypeStyle((item as any).lesson_type ?? 0);
-                          const timeSlot = lessonTimes[item.lesson_number] ?? 'Время не указано';
+                            return (
+                              <div
+                                key={idx}
+                                className={`group/card relative p-4 rounded-xl border-2 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 ${typeStyle.bg} ${typeStyle.border}`}
+                              >
+                                {/* Кнопка удаления */}
+                                <DeleteOneTimeItemButton
+                                  scheduleId={schedule.id}
+                                  item={item}
+                                />
 
-                          return (
-                            <div
-                              key={idx}
-                              className={`group/card relative p-4 rounded-xl border-2 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 ${typeStyle.bg} ${typeStyle.border}`}
-                            >
-                              {/* Кнопка удаления для разовых занятий */}
-                              <DeleteOneTimeItemButton
-                                scheduleId={schedule.id}
-                                item={item}
-                              />
-                              <div className="flex items-center justify-between mb-3">
-                                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold ${typeStyle.text} bg-white/60`}>
-                                  <span className="text-base">{typeStyle.icon}</span>
-                                  {typeStyle.label}
-                                </span>
-                                <span className={`text-xs font-semibold ${typeStyle.text}`}>
-                                  #{item.lesson_number} пара
-                                </span>
-                              </div>
-
-                              <h5 className="text-sm font-bold text-gray-900 mb-2 line-clamp-2 leading-tight">
-                                {item.discipline ?? 'Без названия'}
-                              </h5>
-
-                              <div className="space-y-1.5 text-xs">
-                                <div className="flex items-center gap-2 text-gray-600">
-                                  <svg className="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                  </svg>
-                                  <span className="font-medium">{timeSlot}</span>
+                                <div className="flex items-center justify-between mb-3">
+                                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold ${typeStyle.text} bg-white/60`}>
+                                    <span className="text-base">{typeStyle.icon}</span>
+                                    {typeStyle.label}
+                                  </span>
+                                  <span className={`text-xs font-semibold ${typeStyle.text}`}>
+                                    #{item.lesson_number} пара
+                                  </span>
                                 </div>
-                                {item.teacher_name && (
+
+                                <h5 className="text-sm font-bold text-gray-900 mb-2 line-clamp-2 leading-tight">
+                                  {item.discipline ?? 'Без названия'}
+                                </h5>
+
+                                <div className="space-y-1.5 text-xs">
                                   <div className="flex items-center gap-2 text-gray-600">
                                     <svg className="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                     </svg>
-                                    <span className="truncate">{item.teacher_name}</span>
+                                    <span className="font-medium">{timeSlot}</span>
                                   </div>
-                                )}
-                                {(item.cabinet_building || item.cabinet_auditorium) && (
-                                  <div className="flex items-center gap-2 text-gray-600">
-                                    <svg className="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                                    </svg>
-                                    <span>ауд. {item.cabinet_building ?? '?'}-{item.cabinet_auditorium ?? '?'}</span>
-                                  </div>
-                                )}
-                                {item.subgroup !== undefined && item.subgroup !== 0 && (
-                                  <div className="flex items-center gap-2 text-gray-600">
-                                    <svg className="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    </svg>
-                                    <span>{item.subgroup} подгруппа</span>
-                                  </div>
-                                )}
+                                  {item.teacher_name && (
+                                    <div className="flex items-center gap-2 text-gray-600">
+                                      <svg className="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                      </svg>
+                                      <span className="truncate">{item.teacher_name}</span>
+                                    </div>
+                                  )}
+                                  {(item.cabinet_building || item.cabinet_auditorium) && (
+                                    <div className="flex items-center gap-2 text-gray-600">
+                                      <svg className="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                      </svg>
+                                      <span>ауд. {item.cabinet_building ?? '?'}-{item.cabinet_auditorium ?? '?'}</span>
+                                    </div>
+                                  )}
+                                  {item.subgroup !== undefined && item.subgroup !== 0 && (
+                                    <div className="flex items-center gap-2 text-gray-600">
+                                      <svg className="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                      </svg>
+                                      <span>{item.subgroup} подгруппа</span>
+                                    </div>
+                                  )}
+                                </div>
                               </div>
-                            </div>
-                          );
-                        })}
+                            );
+                          })}
+                        </div>
                       </div>
-                    </div>
-                  </details>
+                    </details>
+                  );
+                })}
+              </div>
+            </details>
+          );
+        })()}
+
+        {/* ============================================================ */}
+        {/* ЭКЗАМЕНЫ И ЗАЧЁТЫ — сворачиваемый блок                      */}
+        {/* ============================================================ */}
+        {(() => {
+          // Фильтруем только экзамены и зачёты
+          const examOneTimeItems = oneTimeItems.filter(item => {
+            const lessonType = (item as any).lesson_type ?? 0;
+            return lessonType === 3; // 3 = exam
+          });
+
+          if (examOneTimeItems.length === 0) return null;
+
+          const groupedByDate = examOneTimeItems.reduce((acc, item) => {
+            let dateKey = 'unknown';
+            const dateVal = (item as any).date;
+            if (dateVal) {
+              if (typeof dateVal === 'string') {
+                dateKey = dateVal.slice(0, 10);
+              } else if (dateVal instanceof Date) {
+                const y = dateVal.getFullYear();
+                const m = String(dateVal.getMonth() + 1).padStart(2, '0');
+                const d = String(dateVal.getDate()).padStart(2, '0');
+                dateKey = `${y}-${m}-${d}`;
+              }
+            }
+            if (dateKey === 'unknown' && (item as any).weekday) {
+              dateKey = `weekday:${(item as any).weekday}`;
+            }
+            if (!acc[dateKey]) acc[dateKey] = [];
+            acc[dateKey].push(item);
+            return acc;
+          }, {} as Record<string, ScheduleItem[]>);
+
+          const sortedDates = Object.keys(groupedByDate).sort();
+
+          const typeColors: Record<number, { bg: string; border: string; text: string; icon: string; label: string }> = {
+            3: { bg: 'bg-red-50', border: 'border-red-200', text: 'text-red-700', icon: '📝', label: 'Экзамен/Зачёт' },
+          };
+
+          const getTypeStyle = (type: number) => typeColors[type] ?? typeColors[3];
+
+          const lessonTimes: Record<number, string> = {
+            1: '09:00 – 10:30', 2: '10:40 – 12:10', 3: '12:50 – 14:20',
+            4: '14:30 – 16:00', 5: '16:10 – 17:40', 6: '17:50 – 19:20', 7: '19:30 – 21:00',
+          };
+
+          const formatDate = (dateStr: string) => {
+            if (!dateStr || dateStr === 'unknown') return 'Дата не указана';
+            if (dateStr.startsWith('weekday:')) {
+              const wd = dateStr.replace('weekday:', '');
+              return weekdayLabels[wd] ?? wd;
+            }
+            const date = new Date(dateStr);
+            if (isNaN(date.getTime())) return dateStr;
+            return date.toLocaleDateString('ru-RU', {
+              weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+          };
+
+          return (
+            <details className="mt-8 pt-6 border-t border-gray-100 group">
+              <summary className="flex items-center gap-3 mb-6 cursor-pointer list-none hover:bg-gray-50 p-3 rounded-lg transition-colors">
+                <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 to-orange-600 text-white shadow-lg">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-lg font-bold text-gray-900">Экзамены и зачёты</h3>
+                  <p className="text-sm text-gray-500">Занятия сессии с привязкой к конкретной дате</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  {examOneTimeItems.length > 0 && (
+                    <ExportSessionButton scheduleId={schedule.id} />
+                  )}
+                  <span className="px-3 py-1 bg-red-100 text-red-700 text-sm font-semibold rounded-full">
+                    {examOneTimeItems.length}
+                  </span>
+                </div>
+                <svg className="w-5 h-5 text-gray-400 transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </summary>
+
+              <div className="space-y-3 mt-6">
+                {sortedDates.map((dateKey) => {
+                  const itemsOnDate = groupedByDate[dateKey];
+                  const todayISO = new Date().toISOString().slice(0, 10);
+                  const isToday = dateKey === todayISO;
+                  const isPast = !dateKey.startsWith('weekday:') && dateKey < todayISO;
+
+                  return (
+                    <details key={dateKey} className="group/date border border-gray-200 rounded-xl overflow-hidden bg-white transition-all duration-200 hover:border-red-200">
+                      <summary className="flex items-center gap-4 p-4 cursor-pointer list-none hover:bg-gray-50 transition-colors">
+                        <div className={`flex items-center justify-center w-10 h-10 rounded-full border-2 shadow-sm shrink-0 ${
+                          isToday ? 'bg-red-600 border-red-600 text-white'
+                          : isPast ? 'bg-gray-100 border-gray-300 text-gray-500'
+                          : 'bg-white border-red-300 text-red-600'
+                        }`}>
+                          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                          </svg>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h4 className={`text-base font-semibold capitalize truncate ${
+                            isToday ? 'text-red-600' : isPast ? 'text-gray-500' : 'text-gray-900'
+                          }`}>
+                            {formatDate(dateKey)}
+                          </h4>
+                          <p className="text-xs text-gray-500">
+                            {itemsOnDate.length} {itemsOnDate.length === 1 ? 'экзамен' : itemsOnDate.length < 5 ? 'экзамена' : 'экзаменов'}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {isToday && (
+                            <span className="px-2 py-0.5 bg-red-100 text-red-700 text-xs font-bold rounded-full animate-pulse">СЕГОДНЯ</span>
+                          )}
+                          {isPast && (
+                            <span className="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-medium rounded-full">ПРОШЛО</span>
+                          )}
+                          <svg className="w-5 h-5 text-gray-400 transition-transform duration-200 group-open/date:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                          </svg>
+                        </div>
+                      </summary>
+
+                      <div className="px-4 pb-4 pt-2 border-t border-gray-100">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                          {itemsOnDate.map((item, idx) => {
+                            const typeStyle = getTypeStyle((item as any).lesson_type ?? 0);
+                            const timeSlot = lessonTimes[item.lesson_number] ?? 'Время не указано';
+
+                            return (
+                              <div
+                                key={idx}
+                                className={`group/card relative p-4 rounded-xl border-2 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 ${typeStyle.bg} ${typeStyle.border}`}
+                              >
+                                {/* Кнопка удаления */}
+                                <DeleteOneTimeItemButton
+                                  scheduleId={schedule.id}
+                                  item={item}
+                                />
+
+                                <div className="flex items-center justify-between mb-3">
+                                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold ${typeStyle.text} bg-white/60`}>
+                                    <span className="text-base">{typeStyle.icon}</span>
+                                    {typeStyle.label}
+                                  </span>
+                                  <span className={`text-xs font-semibold ${typeStyle.text}`}>
+                                    #{item.lesson_number} пара
+                                  </span>
+                                </div>
+
+                                <h5 className="text-sm font-bold text-gray-900 mb-2 line-clamp-2 leading-tight">
+                                  {item.discipline ?? 'Без названия'}
+                                </h5>
+
+                                <div className="space-y-1.5 text-xs">
+                                  <div className="flex items-center gap-2 text-gray-600">
+                                    <svg className="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <span className="font-medium">{timeSlot}</span>
+                                  </div>
+                                  {item.teacher_name && (
+                                    <div className="flex items-center gap-2 text-gray-600">
+                                      <svg className="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                      </svg>
+                                      <span className="truncate">{item.teacher_name}</span>
+                                    </div>
+                                  )}
+                                  {(item.cabinet_building || item.cabinet_auditorium) && (
+                                    <div className="flex items-center gap-2 text-gray-600">
+                                      <svg className="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                      </svg>
+                                      <span>ауд. {item.cabinet_building ?? '?'}-{item.cabinet_auditorium ?? '?'}</span>
+                                    </div>
+                                  )}
+                                  {item.subgroup !== undefined && item.subgroup !== 0 && (
+                                    <div className="flex items-center gap-2 text-gray-600">
+                                      <svg className="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                      </svg>
+                                      <span>{item.subgroup} подгруппа</span>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </details>
                   );
                 })}
               </div>

@@ -1,14 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { ScheduleItem, weekdayLables } from "../types";
 import { apiFetchClient, formatApiError } from "@/app/lib/apiFetch";
+import DeleteConfirmationModal from "./DeleteConfirmationModal";
 
 export default function DeleteItemButton({ scheduleId, item }: { scheduleId: string, item: ScheduleItem }) {
+  const [showModal, setShowModal] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
   async function handleDelete() {
-    if (!confirm("Вы уверены, что хотите удалить это занятие?")) {
-      return;
-    }
+    setIsDeleting(true);
 
     const payload = [
       {
@@ -31,22 +34,32 @@ export default function DeleteItemButton({ scheduleId, item }: { scheduleId: str
       window.location.reload();
     } catch (error) {
       alert("Ошибка: " + formatApiError(error));
+    } finally {
+      setIsDeleting(false);
     }
   }
 
   return (
-    <button
-      onClick={handleDelete}
-      className="
-          absolute top-1 right-1 
-          hidden group-hover:flex
-          items-center justify-center
-          p-0.5 rounded-md bg-white shadow
-          hover:bg-red-100 transition
-      "
+    <>
+      <button
+        onClick={() => setShowModal(true)}
+        className="
+            absolute top-1 right-1 
+            hidden group-hover:flex
+            items-center justify-center
+            p-0.5 rounded-md bg-white shadow
+            hover:bg-red-100 transition
+        "
       >
-      <Trash2 className="w-3 h-3 text-red-500" />
-    </button>
+        <Trash2 className="w-3 h-3 text-red-500" />
+      </button>
+
+      <DeleteConfirmationModal
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
+        onConfirm={handleDelete}
+        discipline={item.discipline}
+      />
+    </>
   );
 }
-
