@@ -86,95 +86,6 @@ const successAnimations = `
   }
 `;
 
-// const successAnimations = `
-//   @keyframes fadeIn {
-//   from { opacity: 0; }
-//   to { opacity: 1; }
-// }
-
-// @keyframes scaleIn {
-//   0% {
-//     transform: scale(0.9);
-//     opacity: 0;
-//   }
-//   70% {
-//     transform: scale(1.03);
-//     opacity: 1;
-//   }
-//   100% {
-//     transform: scale(1);
-//     opacity: 1;
-//   }
-// }
-
-// @keyframes checkmark {
-//   0% {
-//     stroke-dashoffset: 100;
-//     opacity: 0;
-//   }
-//   100% {
-//     stroke-dashoffset: 0;
-//     opacity: 1;
-//   }
-// }
-
-// @keyframes slideUp {
-//   from {
-//     transform: translateY(15px);
-//     opacity: 0;
-//   }
-//   to {
-//     transform: translateY(0);
-//     opacity: 1;
-//   }
-// }
-
-// @keyframes progress {
-//   from { transform: scaleX(0); }
-//   to { transform: scaleX(1); }
-// }
-
-// @keyframes ping {
-//   0% {
-//     transform: scale(1);
-//     opacity: 0.6;
-//   }
-//   100% {
-//     transform: scale(1.6);
-//     opacity: 0;
-//   }
-// }
-
-// .animate-fadeIn {
-//   animation: fadeIn 0.25s ease-out forwards;
-// }
-
-// .animate-scaleIn {
-//   animation: scaleIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-// }
-
-// .animate-checkmark {
-//   stroke-dasharray: 100;
-//   stroke-dashoffset: 100;
-//   animation: checkmark 0.4s ease-out 0.2s forwards;
-// }
-
-// .animate-slideUp {
-//   opacity: 0;
-//   animation: slideUp 0.35s ease-out 0.25s forwards;
-// }
-
-// .animate-progress {
-//   transform-origin: left;
-//   animation: progress 2.5s linear forwards;
-// }
-
-// .animate-ping-slow {
-//   animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
-// }
-// `;
-
-
 if (typeof document !== "undefined") {
   const styleId = "success-animations-style";
   if (!document.getElementById(styleId)) {
@@ -227,8 +138,7 @@ const LESSON_TYPES = [
   { value: 0, label: "Лекция" },
   { value: 1, label: "Практика" },
   { value: 2, label: "Семинар" },
-  { value: 3, label: "Экзамен / Зачет" },
-  { value: 4, label: "Лабораторная работа" },
+  { value: 6, label: "Лабораторная работа" },
 ];
 
 const SUBGROUPS = [

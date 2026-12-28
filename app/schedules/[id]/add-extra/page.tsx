@@ -199,8 +199,7 @@ const LESSON_TYPES = [
   { value: 0, label: "Лекция" },
   { value: 1, label: "Практика" },
   { value: 2, label: "Семинар" },
-  { value: 3, label: "Экзамен / Зачет" },
-  { value: 4, label: "Лабораторная работа" },
+  { value: 6, label: "Лабораторная работа" },
 ];
 
 const SUBGROUPS = [
