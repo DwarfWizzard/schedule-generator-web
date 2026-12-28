@@ -137,35 +137,85 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <div className="mb-6">
-        <Link href="/schedules" className="text-blue-600 hover:underline mb-4 inline-block">
-          ← Назад к списку расписаний
+      <div className="mb-8">
+        {/* Хлебные крошки */}
+        <Link 
+          href="/schedules" 
+          className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 transition-colors mb-4"
+        >
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+          </svg>
+          Назад к списку расписаний
         </Link>
-        <div className="flex justify-between items-center">
-          <h1 className="text-3xl font-bold text-gray-500">Расписание {id}</h1>
-          <div className="flex gap-2">
-            <ExportCSVButton scheduleId={id} />
-            <Link
-              href={`/schedules/${id}/edit`}
-              className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition inline-block"
-            >
-              Редактировать
-            </Link>
-            <Link
-              href={`/schedules/${id}/add-practice`}
-              className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition"
-            >
-              Добавить практику
-            </Link>
-            <Link
-              href={`/schedules/${id}/add-item`}
-              className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition"
-            >
-              Добавить занятие
-            </Link>
-            {/* Кнопка "Добавить занятия" с выпадающим меню */}
-            <div className="relative">
-              <AddLessonsButton scheduleId={schedule.id} />
+
+        {/* Основная карточка */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+          <div className="flex items-start justify-between gap-6">
+            {/* Левая часть: Заголовок и информация */}
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-lg">
+                  <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <div>
+                  <h1 className="text-2xl font-bold text-gray-900">Расписание</h1>
+                  <p className="text-sm text-gray-500 font-mono mt-0.5">{id}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Правая часть: Кнопки действий */}
+            <div className="flex flex-col gap-3">
+              {/* Основные действия */}
+              <div className="flex items-center gap-2">
+                <ExportCSVButton scheduleId={id} />
+                <Link
+                  href={`/schedules/${id}/edit`}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium rounded-lg transition-all shadow-sm hover:shadow-md"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                  Редактировать расписание
+                </Link>
+              </div>
+
+              {/* Добавление занятий */}
+              <div className="flex items-center gap-2">
+                <Link
+                  href={`/schedules/${id}/add-practice`}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-green-500 hover:bg-green-600 text-white text-sm font-medium rounded-lg transition-all shadow-sm hover:shadow-md"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  Создать практику
+                </Link>
+                <Link
+                  href={`/schedules/${id}/add-item`}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-green-500 hover:bg-green-600 text-white text-sm font-medium rounded-lg transition-all shadow-sm hover:shadow-md"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                  </svg>
+                  Добавить регулярное занятие
+                </Link>
+                <div className="relative">
+                  <AddLessonsButton scheduleId={schedule.id} />
+                </div>
+                <Link
+                  href={`/schedules/${schedule.id}/add-exam`}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-red-500 hover:bg-red-600 text-white text-sm font-medium rounded-lg transition-all shadow-sm hover:shadow-md"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  Создать экзамен / зачёт
+                </Link>
+              </div>
             </div>
           </div>
         </div>
@@ -307,7 +357,7 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
             0: { bg: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-700', icon: '🎓', label: 'Лекция' },
             1: { bg: 'bg-green-50', border: 'border-green-200', text: 'text-green-700', icon: '✏️', label: 'Практика' },
             2: { bg: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-700', icon: '📖', label: 'Семинар' },
-            4: { bg: 'bg-purple-50', border: 'border-purple-200', text: 'text-purple-700', icon: '🔬', label: 'Лабораторная' },
+            6: { bg: 'bg-purple-50', border: 'border-purple-200', text: 'text-purple-700', icon: '🔬', label: 'Лабораторная' },
           };
 
           const getTypeStyle = (type: number) => typeColors[type] ?? typeColors[0];
@@ -339,8 +389,8 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
                   </svg>
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-lg font-bold text-gray-900">Разовые занятия</h3>
-                  <p className="text-sm text-gray-500">Дополнительные занятия с привязкой к конкретной дате</p>
+                  <h3 className="text-lg font-bold text-gray-900">Сессия: экзамены и зачёты</h3>
+                  <p className="text-sm text-gray-500">Экзамены, зачёты и зачёты с оценкой</p>
                 </div>
                 <span className="px-3 py-1 bg-indigo-100 text-indigo-700 text-sm font-semibold rounded-full">
                   {regularOneTimeItems.length}
@@ -473,9 +523,11 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
         {/* ============================================================ */}
         {(() => {
           // Фильтруем только экзамены и зачёты
+          // Сессия: экзамен (3), зачёт (4), зачёт с оценкой (5)
+          const sessionTypes = [3, 4, 5];
           const examOneTimeItems = oneTimeItems.filter(item => {
             const lessonType = (item as any).lesson_type ?? 0;
-            return lessonType === 3; // 3 = exam
+            return sessionTypes.includes(lessonType);
           });
 
           if (examOneTimeItems.length === 0) return null;
@@ -504,14 +556,19 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
           const sortedDates = Object.keys(groupedByDate).sort();
 
           const typeColors: Record<number, { bg: string; border: string; text: string; icon: string; label: string }> = {
-            3: { bg: 'bg-red-50', border: 'border-red-200', text: 'text-red-700', icon: '📝', label: 'Экзамен/Зачёт' },
+            3: { bg: 'bg-red-50', border: 'border-red-200', text: 'text-red-700', icon: '📝', label: 'Экзамен' },
+            4: { bg: 'bg-orange-50', border: 'border-orange-200', text: 'text-orange-700', icon: '✅', label: 'Зачёт' },
+            5: { bg: 'bg-yellow-50', border: 'border-yellow-200', text: 'text-yellow-700', icon: '⭐', label: 'Зачёт с оценкой' },
           };
 
           const getTypeStyle = (type: number) => typeColors[type] ?? typeColors[3];
 
+          // Для экзаменов/зачётов используются часовые слоты (1 пара = 1 час)
           const lessonTimes: Record<number, string> = {
-            1: '09:00 – 10:30', 2: '10:40 – 12:10', 3: '12:50 – 14:20',
-            4: '14:30 – 16:00', 5: '16:10 – 17:40', 6: '17:50 – 19:20', 7: '19:30 – 21:00',
+            1: '09:00 – 10:00', 2: '10:00 – 11:00', 3: '11:00 – 12:00',
+            4: '12:00 – 13:00', 5: '13:00 – 14:00', 6: '14:00 – 15:00',
+            7: '15:00 – 16:00', 8: '16:00 – 17:00', 9: '17:00 – 18:00',
+            10: '18:00 – 19:00', 11: '19:00 – 20:00', 12: '20:00 – 21:00',
           };
 
           const formatDate = (dateStr: string) => {
